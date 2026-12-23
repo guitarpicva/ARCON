@@ -26,4 +26,4 @@ The addition of industry standard message passing using MQTT will facilitate the
 
 * WebSocket server side at the radio
 
-A very simple websocket http service could be added to pass the commands and indications so that web clients may easily participate.  This service will be off by default and may be enabled at startup only.
+A very simple websocket http service has been added to pass commands and indications so that web clients may easily participate.  This service will be off by default and may be enabled at startup only.
