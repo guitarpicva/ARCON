@@ -26,30 +26,37 @@ class ARCON {
   String splitToggle = '';
   String toVFOA = '';
   String toVFOB = '';
-  String autoTune = ''; // which mode is in use -- compare reply to modeList values
+  String autoTune =
+      ''; // which mode is in use -- compare reply to modeList values
   String modeQuery = '';
   String indata = ''; // for reading the data from the radio control port
   String vfoQuery = ''; // which vfo is in use
   String vfoAFreq = ''; // query VFO A frequency
   String vfoBFreq = ''; // query VFO B frequency
-  String vfoAResponse = ''; // expected response for VFO query where curr vfo is A
-  String vfoBResponse = ''; // expected response for VFO B query where curr vfo is B
+  String vfoAResponse =
+      ''; // expected response for VFO query where curr vfo is A
+  String vfoBResponse =
+      ''; // expected response for VFO B query where curr vfo is B
   String vfoAFreqResponse = ''; // expected respoinse for VFO A frequency query
   String vfoBFreqResponse = ''; // expected respoinse for VFO B frequency query
-  String modeResponsePrefix = ''; // expected prefix of mode query reply // MDO for test only
+  String modeResponsePrefix =
+      ''; // expected prefix of mode query reply // MDO for test only
   /// [modeList] is a Map of modes defined for this radio.  Users may add modes
   /// to the list with custom names for special use purposes.
-  Map<String, String> modeList = <String, String>{}; 
+  Map<String, String> modeList = <String, String>{};
+
   /// [userCommands] is a Map of key = command name and value = actual command to send
   /// for user or community created commands.
-  Map<String, String> userCommands = <String, String>{}; // list of user created commands
+  Map<String, String> userCommands =
+      <String, String>{}; // list of user created commands
   final String crlf = '\r\n';
   int freqLength = 10; // most common value
   int radioTcpPortNumber = 23;
   int serverListenPortNumber = 19791;
   int serialBaudRate = 19200;
   int txTail = 20;
-  int interCmdDelay = 75; // ms to wait between sending a list of commands to radio
+  int interCmdDelay =
+      75; // ms to wait between sending a list of commands to radio
   bool isTcp = false;
   bool bStartTcpServer = true; // hard coded on for now
   bool bStartWebsocketServer = false; // def. do not start websocket server
@@ -69,10 +76,18 @@ class ARCON {
   List<String> cmdLines = <String>[];
   List<String> setupLines = <String>[];
 
-  final String clientHelpText = 'ARCON Client Help\n\nCommand List:\nptton\npttoff\npttdata\nvfoafreq\nvfobfreq\nspliton\nsplitoff\ntovfoa\ntovfob\nautotune\nquit\n\nQuery Commands:\n?mode\n?vfo\n?vfoa\n?vfob\n';
-  
-  ARCON(String radioFilename, {bool tcpServer = true, bool websocket = false, int serverPortNumber = 19791, String address = '', String port = '', bool secure = false}) 
-  {
+  final String clientHelpText =
+      'ARCON Client Help\n\nCommand List:\nptton\npttoff\npttdata\nvfoafreq\nvfobfreq\nspliton\nsplitoff\ntovfoa\ntovfob\nautotune\nquit\n\nQuery Commands:\n?mode\n?vfo\n?vfoa\n?vfob\n';
+
+  ARCON(
+    String radioFilename, {
+    bool tcpServer = true,
+    bool websocket = false,
+    int serverPortNumber = 19791,
+    String address = '',
+    String port = '',
+    bool secure = false,
+  }) {
     print('RadioFile: $radioFilename');
     radioFile = radioFilename;
     bStartTcpServer = tcpServer;
@@ -82,27 +97,28 @@ class ARCON {
 
     // load the model for the radio to connect to
     loadRadioFile();
-// print('radioAddress: $radioAddress - serialBaudRate: $serialBaudRate - radioTcpPortNumber: $radioTcpPortNumber');
-    if(address.isNotEmpty) {
+    // print('radioAddress: $radioAddress - serialBaudRate: $serialBaudRate - radioTcpPortNumber: $radioTcpPortNumber');
+    if (address.isNotEmpty) {
       radioAddress = address;
     }
-    if(port.isNotEmpty) {
-      if(isTcp) {
+    if (port.isNotEmpty) {
+      if (isTcp) {
         radioTcpPortNumber = int.parse(port);
-      }
-      else {
+      } else {
         serialBaudRate = int.parse(port);
       }
     }
-    print('\x1b[35mAddress: $radioAddress -- port: $radioTcpPortNumber baud: $serialBaudRate\x1b[0m]');
+    print(
+      '\x1b[35mAddress: $radioAddress -- port: $radioTcpPortNumber baud: $serialBaudRate\x1b[0m]',
+    );
     // start the connection to the radio
     startControlConnection();
     // if we wish to start the control TCP
     // server do so now.
-    if (bStartTcpServer) {      
+    if (bStartTcpServer) {
       startARCONServer();
     }
-    if(bStartWebsocketServer) {
+    if (bStartWebsocketServer) {
       startWebsocketServer();
     }
   }
@@ -116,8 +132,8 @@ class ARCON {
     // currently coded to use only the localhost cert/chain/privkey below
     // bSecureClient = true;
     // END TEST
-    print("Start ARCON TCP Server -- ${bSecureClient?"SECURE":"CLEAR"}");
-    if(bSecureClient) {
+    print("Start ARCON TCP Server -- ${bSecureClient ? "SECURE" : "CLEAR"}");
+    if (bSecureClient) {
       var context = SecurityContext.defaultContext;
       context.minimumTlsProtocolVersion = TlsProtocolVersion.tls1_2;
       context.setTrustedCertificates('localhost/localhostca.pem');
@@ -130,30 +146,38 @@ class ARCON {
         context,
         requestClientCertificate: false,
         requireClientCertificate: false,
-        shared: false
+        shared: false,
       );
-      server.listen((client) {
-        newSecureConnection(client);
-        client.write('\x1b[31mTLS: Welcome to ARCON $version at TLS ${client.remoteAddress.address}:${client.port}${crlf}Radio File: $radioFile$crlf\x1b[0m');
-      },
-      onError:((e) {print(e);}),
+      server.listen(
+        (client) {
+          newSecureConnection(client);
+          client.write(
+            '\x1b[31mTLS: Welcome to ARCON $version at TLS ${client.remoteAddress.address}:${client.port}${crlf}Radio File: $radioFile$crlf\x1b[0m',
+          );
+        },
+        onError: ((e) {
+          print(e);
+        }),
       );
-        
-    }
-    else { // plain TCP socket
+    } else {
+      // plain TCP socket
       var server = await ServerSocket.bind(
         InternetAddress.anyIPv4,
         19791,
         shared: false,
       );
-      server.listen((client) {
-        newConnection(client);
-        client.write('\x1b[35mWelcome to ARCON $version at ${client.remoteAddress.address}:${client.port}${crlf}Radio File: $radioFile$crlf\x1b[0m');
-      },
-      onDone:()=>print('server socket done...'),
-      onError:(e) {
-        print('server socket error: ${e.toString()}');
-      });    
+      server.listen(
+        (client) {
+          newConnection(client);
+          client.write(
+            '\x1b[35mWelcome to ARCON $version at ${client.remoteAddress.address}:${client.port}${crlf}Radio File: $radioFile$crlf\x1b[0m',
+          );
+        },
+        onDone: () => print('server socket done...'),
+        onError: (e) {
+          print('server socket error: ${e.toString()}');
+        },
+      );
     }
   }
 
@@ -165,7 +189,7 @@ class ARCON {
       print('wsClientStreamSink: $wsClientStreamSink');
       webSocket.stream.listen((message) {
         print('ws message: $message');
-        handleClientCommands(<String> [message]);
+        handleClientCommands(<String>[message]);
       });
     });
 
@@ -174,23 +198,31 @@ class ARCON {
     });
   }
 
-  void writeToClient(List<int> data) {        
+  void writeToClient(List<int> data) {
     //print('writeToClient: $data $bStartTcpServer $bStartWebsocketServer');
-    if(bStartTcpServer) {
+    if (bStartTcpServer) {
       // print('to tcp server');
-      if(bSecureClient && bClientConnected) {
-        try { sclient.add(data); }
-        catch(e) {print('TLS socket send error: $e'); }
-      }
-      else if(bClientConnected) {
-        try { client.add(data); }
-        catch(e) { print('TCP socket send error: $e'); }
+      if (bSecureClient && bClientConnected) {
+        try {
+          sclient.add(data);
+        } catch (e) {
+          print('TLS socket send error: $e');
+        }
+      } else if (bClientConnected) {
+        try {
+          client.add(data);
+        } catch (e) {
+          print('TCP socket send error: $e');
+        }
       }
     }
-    if(bStartWebsocketServer && bClientConnected) {
+    if (bStartWebsocketServer && bClientConnected) {
       //print('to websocket');
-      try { wsClientStreamSink.add(data); }
-      catch(e){ print('websocket send error:  $e'); }
+      try {
+        wsClientStreamSink.add(data);
+      } catch (e) {
+        print('websocket send error:  $e');
+      }
     }
   }
 
@@ -200,8 +232,8 @@ class ARCON {
     client = clientSocket;
     client.setOption(SocketOption.tcpNoDelay, true);
     print('TCP client connected...');
-    bClientConnected = true;    
-    client.listen(    
+    bClientConnected = true;
+    client.listen(
       (Uint8List data) async {
         processClientData(data);
       },
@@ -217,15 +249,15 @@ class ARCON {
     );
   }
 
-    /// A TCP connection has arrived at the TCP server so make it the active
+  /// A TCP connection has arrived at the TCP server so make it the active
   /// connection for commands and queries.
   void newSecureConnection(SecureSocket clientSocket) {
     sclient = clientSocket;
     sclient.setOption(SocketOption.tcpNoDelay, true);
     print(sclient.selectedProtocol);
     print('TCP client connected...');
-    bClientConnected = true;    
-    sclient.listen(    
+    bClientConnected = true;
+    sclient.listen(
       (Uint8List data) async {
         processClientData(data);
       },
@@ -237,7 +269,7 @@ class ARCON {
         print('TCP client finished...');
         // sclient.close();
         bClientConnected = false;
-      }
+      },
     );
   }
 
@@ -267,14 +299,11 @@ class ARCON {
       }
       if (cmd.startsWith("ptton")) {
         sendPttOn();
-      } 
-      else if (cmd.startsWith("pttdata")) {
+      } else if (cmd.startsWith("pttdata")) {
         sendPttData();
-      } 
-      else if (cmd.startsWith("pttoff")) {
+      } else if (cmd.startsWith("pttoff")) {
         sendPttOff();
-      } 
-      else if (cmd.startsWith("vfoafreq")) {
+      } else if (cmd.startsWith("vfoafreq")) {
         List<String> parts = cmd.split(' ');
         print('Parts:$parts');
         if (parts.length < 2) {
@@ -285,8 +314,7 @@ class ARCON {
           return;
         }
         sendSetVFOFreq(freq, vfo: 0);
-      } 
-      else if (cmd.startsWith("vfobfreq")) {
+      } else if (cmd.startsWith("vfobfreq")) {
         List<String> parts = cmd.split(' ');
         print('parts: $parts');
         if (parts.length < 2) {
@@ -297,8 +325,7 @@ class ARCON {
           return;
         }
         sendSetVFOFreq(freq, vfo: 1);
-      } 
-      else if (cmd.startsWith("mode")) {
+      } else if (cmd.startsWith("mode")) {
         List<String> parts = cmd.split(' ');
         if (parts.length < 2) {
           return;
@@ -310,53 +337,41 @@ class ARCON {
         } else {
           print('mode is empty...:(');
         }
-      } 
-      else if (cmd.startsWith("tovfoa")) {
+      } else if (cmd.startsWith("tovfoa")) {
         sendToVFOA();
-      } 
-      else if (cmd.startsWith("tovfob")) {
+      } else if (cmd.startsWith("tovfob")) {
         print('trapped client cmd: tovfob');
         sendToVFOB();
-      } 
-      else if (cmd.startsWith("autotune")) {
+      } else if (cmd.startsWith("autotune")) {
         sendAutoTune();
-      } 
-      else if (cmd.startsWith("setuplines")) {
+      } else if (cmd.startsWith("setuplines")) {
         sendSetupLines();
-      } 
-      else if (cmd.startsWith("spliton")) {
+      } else if (cmd.startsWith("spliton")) {
         sendSplitOn();
-      } 
-      else if (cmd.startsWith("splitoff")) {
+      } else if (cmd.startsWith("splitoff")) {
         sendSplitOff();
-      } 
-      else if (cmd.startsWith("splittoggle")) {
+      } else if (cmd.startsWith("splittoggle")) {
         sendSplitToggle();
-      }
-      else if (cmd.startsWith("help")) {
+      } else if (cmd.startsWith("help")) {
         writeToClient(clientHelpText.codeUnits);
-      }
-      else if (cmd.startsWith("user ")) {
+      } else if (cmd.startsWith("user ")) {
         processUserCommand(cmd.split(' ')[1].trim());
-      }
-      else if (cmd.startsWith("radiofile")) {
+      } else if (cmd.startsWith("radiofile")) {
         List<String> parts = cmd.trim().split(' ');
-        if(parts.length > 1) {
+        if (parts.length > 1) {
           // load the new path to the new RSON file
           radioFile = parts[1].trim();
           var msg = 'Loading radiofile $radioFile...$crlf';
-          writeToClient(msg.codeUnits);  
+          writeToClient(msg.codeUnits);
         }
         loadRadioFile();
-      }
-      else if (cmd.startsWith("restart")) {
+      } else if (cmd.startsWith("restart")) {
         startOver(radioFile);
         var msg = 'restarting $radioFile$crlf';
         writeToClient(msg.codeUnits);
         //print('restart with current radio file ${radioFile.split("/").last}');
         return; // just in case things are added after this
-      } 
-      else if (cmd.startsWith("debug")) {
+      } else if (cmd.startsWith("debug")) {
         List<String> parts = cmd.toLowerCase().split(' ');
         print('debug parts: $parts');
         if (parts.length > 1) {
@@ -367,19 +382,19 @@ class ARCON {
           writeToClient(msg.codeUnits);
         }
         // print('debug: $bCmdDebug');
-      }
-      else if (cmd.startsWith("version")) {
+      } else if (cmd.startsWith("version")) {
         writeToClient('ARCON version: $version -- $radioName\n'.codeUnits);
-      }
-      else if (cmd.startsWith('quit')) {
+      } else if (cmd.startsWith('quit')) {
         writeToClient('Closed ARCON Control Connection...$crlf'.codeUnits);
-        if(bSecureClient) { sclient.destroy(); }
-        else { client.destroy(); }
-      }
-      else if(bCmdDebug) {
+        if (bSecureClient) {
+          sclient.destroy();
+        } else {
+          client.destroy();
+        }
+      } else if (bCmdDebug) {
         print('debug on: send raw command: ${cmd.codeUnits}');
         // print('debug cmd: $cmd$freqSuffix');
-        if(cmd.trim().isNotEmpty) {
+        if (cmd.trim().isNotEmpty) {
           cmdLines.add('${cmd.trim()}$freqSuffix');
           sendCommands();
         }
@@ -394,7 +409,7 @@ class ARCON {
     // send the command(s) represented by this user command name
     // print('processUserCommand: $cmd');
     // print('userCommands: $userCommands');
-    if(userCommands.containsKey(cmd)) {
+    if (userCommands.containsKey(cmd)) {
       var val = userCommands[cmd];
       // print('val: $val');
       for (var v in val!.split(',')) {
@@ -416,32 +431,31 @@ class ARCON {
     }
     out = cmd.toUpperCase();
     if (cmd.startsWith("vfoa")) {
-      out = vfoAFreq; print('vfoAFreq: $vfoAFreq');
-    } 
-    else if (cmd.startsWith("vfob")) {
+      out = vfoAFreq;
+      print('vfoAFreq: $vfoAFreq');
+    } else if (cmd.startsWith("vfob")) {
       out = vfoBFreq;
-    } 
-    else if (cmd.startsWith("vfo")) {
+    } else if (cmd.startsWith("vfo")) {
       out = vfoQuery;
-      if(out.isEmpty) {
+      if (out.isEmpty) {
         writeToClient(bCurrVfoA ? "vfoa\n".codeUnits : "vfob\n".codeUnits);
         return; // if radio with no a/b, we're done based on tracked vfoa/b bool
       }
-    } 
-    else if (cmd.startsWith("mode")) {
+    } else if (cmd.startsWith("mode")) {
       out = modeQuery;
       // print('mode query: $out');
-    }
-    else { return; } // un-recognized query command
+    } else {
+      return;
+    } // un-recognized query command
     // load the command(s) and send them
     for (String line in out.split(',')) {
       cmdLines.add('$line$freqSuffix');
     }
     sendCommands();
-    // print('queryCommands: $cmdLines ${cmdLines.length}');    
+    // print('queryCommands: $cmdLines ${cmdLines.length}');
   }
 
-  /// A [List<String>] of commands, [cmdList] is cycled through with an 
+  /// A [List<String>] of commands, [cmdList] is cycled through with an
   /// interstitial wait time to allow the radio to send more than one command
   /// in a row effectively.
   void sendCommands() {
@@ -453,21 +467,22 @@ class ARCON {
         t.cancel();
         return;
       }
-      if (freqType == "CAT") { // ASCII commands as is
+      if (freqType == "CAT") {
+        // ASCII commands as is
         var cmd = Uint8List.fromList(cmdLines[0].codeUnits);
         print('sendCommands: cat command -- ${cmdLines[0]}');
         // print(cmd); // to check for freqSuffix on the end
         sendRadioCommand(cmd);
-      } 
-      else { // CI-V or BCD
+      } else {
+        // CI-V or BCD
         // hex encoded binary in hex, so test for proper length
         // multiple of two (2)
-        if(cmdLines[0].length % 2 == 0) {
+        if (cmdLines[0].length % 2 == 0) {
           var fromhex = hex.decode(cmdLines[0]);
           var cmd = Uint8List.fromList(fromhex);
           sendRadioCommand(cmd);
         } // otherwise if bad format, do nothing and just remove the
-          // cmdLine[0] in the next step
+        // cmdLine[0] in the next step
       }
       cmdLines.removeAt(0);
       if (cmdLines.isEmpty) {
@@ -478,17 +493,16 @@ class ARCON {
 
   /// Given a possibly new RSON filename, restart the system.
   Future<void> startOver(final String radioFilename) async {
-    if(isTcp) {
+    if (isTcp) {
       // await socket.flush();
       socket.destroy();
-    }
-    else {
+    } else {
       serial.close();
     }
-    
+
     // load the model for the radio to connect to
-    loadRadioFile();    
-    // restart the connection to the configured radio device  
+    loadRadioFile();
+    // restart the connection to the configured radio device
     startControlConnection();
   }
 
@@ -525,7 +539,9 @@ class ARCON {
       pttOn = jsonMap['pttOn'].toString();
       pttOff = jsonMap['pttOff'].toString();
       pttData = jsonMap['pttData'].toString();
-      txTail = int.parse(jsonMap['txTail'].toString()); // def. 20 ms for bad/missing value
+      txTail = int.parse(
+        jsonMap['txTail'].toString(),
+      ); // def. 20 ms for bad/missing value
       splitOn = jsonMap['splitOn'].toString();
       splitOff = jsonMap['splitOff'].toString();
       toVFOA = jsonMap['toVFOA'].toString();
@@ -562,7 +578,7 @@ class ARCON {
       }
       var usercmds = jsonMap['userCommands'] as List;
       userCommands.clear();
-      for (var i = 0; i<usercmds.length; ++i) {
+      for (var i = 0; i < usercmds.length; ++i) {
         // print('usercmds[$i]: ${usercmds[i]}');
         var ucmdmap = usercmds[i];
         print('ucmdmap: $ucmdmap');
@@ -608,7 +624,7 @@ class ARCON {
     }
     // [sendCommands] manages a timer to space out the commands until done, then cancels the
     // timer.
-    sendCommands();     
+    sendCommands();
   }
 
   /// Send the configured PTT ON command
@@ -661,10 +677,10 @@ class ARCON {
     sendCommands();
   }
 
-  /// Send the command from the [modeList] Map to change the mode. 
+  /// Send the command from the [modeList] Map to change the mode.
   void sendSetMode(final String modeName) {
     // gather the mode command by name from the [modeList] Map
-    var modecmd = modeList[modeName];    
+    var modecmd = modeList[modeName];
     print('mode cmd: $modeName : $modecmd');
     if (modecmd != null && modecmd.isNotEmpty) {
       for (String line in modecmd.split(',')) {
@@ -675,21 +691,19 @@ class ARCON {
     }
   }
 
-  /// Send the derived command to go to a frequency on 
+  /// Send the derived command to go to a frequency on
   /// a specific VFO
   void sendSetVFOFreq(String freqHz, {int vfo = 0}) {
     String freqcmd = '';
     // ONE special case for CODAN's stupid freq setting command for FreeTx
-    if(radioName.startsWith('CODAN')) {
+    if (radioName.startsWith('CODAN')) {
       // I made this exception because I own a couple :) @guitarpicva
       freqcmd = '$freqPrefixA $freqHz $freqHz$freqSuffix';
       print('send codan freq: $freqcmd');
-    }
-    else if (freqType == "CAT") {
+    } else if (freqType == "CAT") {
       freqcmd = buildCATFreq(freqHz, length: freqLength, vfo: vfo);
       print('sendSetVFOFreq: cat: $freqcmd');
-    } 
-    else if (freqType == "CI-V") {
+    } else if (freqType == "CI-V") {
       freqcmd = vfo == 0 ? freqPrefixA : freqPrefixB;
       freqcmd = buildCIVFreq(freqHz, freqLength, vfo: vfo);
       // freqcmd = '$freqcmd$freqDigits$freqSuffix';
@@ -716,7 +730,7 @@ class ARCON {
     bCurrVfoA = true;
     sendCommands();
   }
-  
+
   /// Send the command to move to VFO B
   void sendToVFOB() {
     for (String line in toVFOB.split(',')) {
@@ -739,8 +753,7 @@ class ARCON {
     if (isTcp) {
       print('get tcp radio...');
       await getTcpRadio(radioAddress, radioTcpPortNumber);
-    } 
-    else {
+    } else {
       print('get serial radio...');
       await getSerialRadio(radioAddress, serialBaudRate);
     }
@@ -760,17 +773,22 @@ class ARCON {
       // spc.setFlowControl(SerialPortFlowControl.rtsCts);
       // spc.setFlowControl(SerialPortFlowControl.xonXoff);
       // spc.setFlowControl(SerialPortFlowControl.none);
-      switch(serialFlowControl) {
-      case 'No Flow Control': spc.setFlowControl(SerialPortFlowControl.none);
-      break;
-      case 'RTS': spc.setFlowControl(SerialPortFlowControl.rtsCts);
-      break;
-      case 'DTR': spc.setFlowControl(SerialPortFlowControl.dtrDsr);
-      break;
-      case 'Software': spc.setFlowControl(SerialPortFlowControl.xonXoff);
-      break;
-      default: spc.setFlowControl(SerialPortFlowControl.none);
-      break;
+      switch (serialFlowControl) {
+        case 'No Flow Control':
+          spc.setFlowControl(SerialPortFlowControl.none);
+          break;
+        case 'RTS':
+          spc.setFlowControl(SerialPortFlowControl.rtsCts);
+          break;
+        case 'DTR':
+          spc.setFlowControl(SerialPortFlowControl.dtrDsr);
+          break;
+        case 'Software':
+          spc.setFlowControl(SerialPortFlowControl.xonXoff);
+          break;
+        default:
+          spc.setFlowControl(SerialPortFlowControl.none);
+          break;
       }
       if (Platform.isLinux || Platform.isMacOS) {
         // print('Linux Port: $address');
@@ -781,8 +799,7 @@ class ARCON {
         open = serial.openReadWrite();
         serial.config = spc;
         print('Port: $address speed: $speed');
-      } 
-      else {
+      } else {
         // essentially Windows is the only other viable candidate ATM
         print('Port: $address speed: $speed');
         serial = SerialPort(address); // i.e. COM23
@@ -844,41 +861,45 @@ class ARCON {
       onDone: () {
         print('Radio TCP client finished...');
         client.close();
-      });
-    sendSetupLines();    
+      },
+    );
+    sendSetupLines();
   }
 
   /// Handle onSocketStateChanged in builder for TCP client socket.
   void onSocketConnected() {
-    if(bCmdDebug) {
+    if (bCmdDebug) {
       print('onSocketConnected...');
       writeToClient('onSocketConnected'.codeUnits);
     }
   }
 
   // When remote control data is complete over the radio connection, handle it.
-  void onRadioDataIn(Uint8List data) {    
-    if(freqType == "CAT") {
+  void onRadioDataIn(Uint8List data) {
+    if (freqType == "CAT") {
       indata += String.fromCharCodes(data.toList());
-    }
-    else {
+    } else {
       indata += hex.encode(data).toUpperCase();
     }
     //print('onRadioDataIn: indata= $indata');
     writeToClient(indata.codeUnits);
-    if(!indata.contains(freqSuffix)) { return; } // to get more
+    if (!indata.contains(freqSuffix)) {
+      return;
+    } // to get more
     List<String> inds = indata.split(freqSuffix);
-    indata = indata.substring(indata.lastIndexOf(freqSuffix) + freqSuffix.length);
+    indata = indata.substring(
+      indata.lastIndexOf(freqSuffix) + freqSuffix.length,
+    );
     for (String ind in inds) {
       // print('onRadioDataIn: ind: $ind');
       // Check the CI-V commands for ack/nack to discard them/
       // Do this first because each test to CI-V later is inside an "else if"
       if (freqType == "CI-V") {
-        if (ind.endsWith('FB')) { // do this first
-            continue;  // ACK
-          }
-          else if (ind.endsWith('FA')) {
-            if (bCmdDebug) {
+        if (ind.endsWith('FB')) {
+          // do this first
+          continue; // ACK
+        } else if (ind.endsWith('FA')) {
+          if (bCmdDebug) {
             if (bClientConnected) {
               writeToClient('NACK: $ind$crlf'.codeUnits);
             }
@@ -886,21 +907,20 @@ class ARCON {
           continue; // NACK
         }
       }
-      if (bStartTcpServer || bStartWebsocketServer) {        
+      if (bStartTcpServer || bStartWebsocketServer) {
         if (bCmdDebug) {
-         if (bClientConnected) {
+          if (bClientConnected) {
             writeToClient('$ind$crlf'.codeUnits);
           }
         }
         //print('ind: $ind - bCurrVfoA: $bCurrVfoA - vfoAFreqResponse: $vfoAFreqResponse - vfoBFreqResponse: $vfoBFreqResponse');
         if (vfoAResponse.isNotEmpty && ind.startsWith(vfoAResponse)) {
           writeToClient('vfoa$crlf'.codeUnits);
-        } 
-        else if (vfoBResponse.isNotEmpty && ind.startsWith(vfoBResponse)) {
+        } else if (vfoBResponse.isNotEmpty && ind.startsWith(vfoBResponse)) {
           // print('dataIn: got vfob');
           writeToClient('vfob$crlf'.codeUnits);
-        } 
-        else if (modeResponsePrefix.isNotEmpty && ind.startsWith(modeResponsePrefix)) {
+        } else if (modeResponsePrefix.isNotEmpty &&
+            ind.startsWith(modeResponsePrefix)) {
           // by looking up against the modeList values
           // print('dataIn: got mode $ind');
           if (freqType == "CAT") {
@@ -908,26 +928,29 @@ class ARCON {
               // print('dataIn: CAT modeList mode: $mode');
               if (modeList[mode] == ind) {
                 // print('found CAT mode: $mode');
-                writeToClient('mode $mode$crlf'.codeUnits);  
+                writeToClient('mode $mode$crlf'.codeUnits);
                 break;
               }
             }
-          } 
-          else if (freqType == "CI-V") {           
+          } else if (freqType == "CI-V") {
             List<String> prefixes = modeResponsePrefix.split(',');
             for (String pre in prefixes) {
               if (ind.startsWith(pre)) {
                 // print('dataIn: CI-V cmd match: $ind');
                 // print('modeList: $modeList');
                 for (String civmode in modeList.values) {
-                  if(civmode.isEmpty) { continue; }
-                  final String mode = civmode.substring(modeResponsePrefix.length);                
+                  if (civmode.isEmpty) {
+                    continue;
+                  }
+                  final String mode = civmode.substring(
+                    modeResponsePrefix.length,
+                  );
                   // print('dataIn: civ mode: $mode cmd: $ind - ${ind.endsWith(mode)}');
                   if (ind.endsWith(mode)) {
-                    for(String match in modeList.keys) {
+                    for (String match in modeList.keys) {
                       // print('match: $match');
                       var modematch = modeList[match];
-                      if(modematch != null && modematch.endsWith(mode)) {
+                      if (modematch != null && modematch.endsWith(mode)) {
                         writeToClient('mode $match$crlf'.codeUnits);
                         break;
                       }
@@ -937,42 +960,35 @@ class ARCON {
               }
             }
           }
-        } 
-        else if (ind.startsWith(vfoAFreqResponse)) {
+        } else if (ind.startsWith(vfoAFreqResponse)) {
           // print('dataIn: vfoa freq response: $ind');
           if (freqType == "CAT") {
-             writeToClient(
-              'vfoa ${ind.substring(freqPrefixA.length)}$crlf'.codeUnits);
-          } 
-          else if (freqType == "CI-V") {
+            writeToClient(
+              'vfoa ${ind.substring(freqPrefixA.length)}$crlf'.codeUnits,
+            );
+          } else if (freqType == "CI-V") {
             // const int lenny = freqPrefixA.length();
-            if(bCurrVfoA) {
+            if (bCurrVfoA) {
               writeToClient('vfoa ${getCIVFreq(ind)}$crlf'.codeUnits);
-            }
-            else {
+            } else {
               writeToClient('vfob ${getCIVFreq(ind)}$crlf'.codeUnits);
             }
-          } 
-          else if (freqType == "BCD") {
+          } else if (freqType == "BCD") {
             writeToClient('vfob ${getBCDFreq(ind)}$crlf'.codeUnits);
           }
-        } 
-        else if (ind.startsWith(vfoBFreqResponse)) {
+        } else if (ind.startsWith(vfoBFreqResponse)) {
           // print('dataIn: vfoa freq response: $ind');
           if (freqType == "CAT") {
             writeToClient(
               'vfob ${ind.substring(freqPrefixB.length)}$crlf'.codeUnits,
             );
-          } 
-          else if (freqType == "CI-V") {
-            if(bCurrVfoA ) {
+          } else if (freqType == "CI-V") {
+            if (bCurrVfoA) {
               writeToClient('vfoa ${getCIVFreq(ind)}$crlf'.codeUnits);
-            }
-            else {
+            } else {
               writeToClient('vfob ${getCIVFreq(ind)}$crlf'.codeUnits);
             }
-          } 
-          else if (freqType == "BCD") {
+          } else if (freqType == "BCD") {
             writeToClient('vfob ${getBCDFreq(ind)}$crlf'.codeUnits);
           }
         }
@@ -991,25 +1007,26 @@ class ARCON {
       // use add(), because write() converts to a String for some stupid reason.
       try {
         socket.add(cmd.toList());
-      }
-      catch(e) {
+      } catch (e) {
         getTcpRadio(radioAddress, radioTcpPortNumber);
-        Timer(Duration(seconds:1), (){ socket.add(cmd.toList()); });
+        Timer(Duration(seconds: 1), () {
+          socket.add(cmd.toList());
+        });
       }
-    } 
-    else {
+    } else {
       // serial
       //print('send serial command ${hex.encode(cmd)} -- ${String.fromCharCodes(cmd)}');
       try {
         serial.write(cmd);
         serial.drain();
-      }
-      catch(e) {
+      } catch (e) {
         // try to reconnect and then send the same command 1 second later
         getSerialRadio(radioAddress, serialBaudRate);
-        Timer(Duration(seconds:1), (){ serial.write(cmd); });
+        Timer(Duration(seconds: 1), () {
+          serial.write(cmd);
+        });
       }
-    }    
+    }
   }
 
   // Frequency command builder utiility functions for CI-V
@@ -1035,7 +1052,7 @@ class ARCON {
             outCIV.substring(4, 6) +
             outCIV.substring(2, 4) +
             outCIV.substring(0, 2);
-            // print('out: $out');
+        // print('out: $out');
         break;
       case 12:
         out =
@@ -1148,10 +1165,10 @@ class ARCON {
     return '$out$suffix';
   }
 
-// TODO The following are functions intended to be setters for private variables
-// but currently, all instance variables are public.  THIS MAY CHANGE, in which
-// case all/most instance variables will become private.  So there will also
-// be many more setters coming as well.
+  // TODO The following are functions intended to be setters for private variables
+  // but currently, all instance variables are public.  THIS MAY CHANGE, in which
+  // case all/most instance variables will become private.  So there will also
+  // be many more setters coming as well.
 
   /// Serial port name or IP address if TCP
   void setRadioAddress(final String address) {
