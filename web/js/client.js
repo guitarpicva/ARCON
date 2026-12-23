@@ -23,7 +23,7 @@ function initializeWebSocketListener(ws) {
 		console.log("CONNECTED");        
         sendCommand("version");
         sendCommand("tovfoa");
-        sendCommand("vfoafreq 7163000");
+        sendCommand("vfoafreq 7191000");
         sendCommand("mode lsb");
         sendCommand("user voll");
         sendCommand("?mode");
